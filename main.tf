@@ -1,9 +1,21 @@
-data "aws_ssm_parameter" "app_ami" {
-  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+data "aws_ami" "app_ami" {
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["bitnami-tomcat-*-x86_64-hvm-ebs-nami"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  owners = ["979382823631"] # Bitnami
 }
 
 resource "aws_instance" "web" {
-  ami           = data.aws_ssm_parameter.app_ami.value
+  ami           = data.aws_ami.app_ami.id
   instance_type = "t3.nano"
 
   tags = {
